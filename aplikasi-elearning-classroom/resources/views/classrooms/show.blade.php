@@ -76,7 +76,7 @@
                                 <input type="url" name="link_url" placeholder="Link Pendukung (Opsional, https://...)" class="border-gray-300 rounded">
                                 <input type="datetime-local" name="deadline" class="border-gray-300 rounded" title="Deadline (Opsional untuk Tugas)">
                             </div>
-                            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Posting</button>
+                            <button type="submit" class="px-4 py-2 bg-blue-600 text-black rounded hover:bg-blue-700">Posting</button>
                         </form>
                     </div>
                 @endif
@@ -160,7 +160,7 @@
                                         @csrf
                                         <input type="url" name="answer_link" value="{{ $mySubmission->answer_link ?? '' }}" required placeholder="Link Tugas (Google Drive / GitHub)" class="w-full border-gray-300 rounded text-sm">
                                         <input type="text" name="notes" value="{{ $mySubmission->notes ?? '' }}" placeholder="Catatan tambahan (opsional)" class="w-full border-gray-300 rounded text-sm">
-                                        <button type="submit" class="px-3 py-1.5 bg-green-600 text-white text-sm rounded">
+                                        <button type="submit" class="px-3 py-1.5 bg-green-600 text-black text-sm rounded">
                                             {{ $mySubmission ? 'Perbarui Jawaban' : 'Kumpulkan Tugas' }}
                                         </button>
                                     </form>

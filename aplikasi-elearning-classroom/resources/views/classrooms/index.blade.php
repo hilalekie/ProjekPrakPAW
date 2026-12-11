@@ -37,7 +37,7 @@
                         <label class="block text-sm font-medium">Deskripsi (Opsional)</label>
                         <textarea name="description" rows="2" class="w-full border-gray-300 rounded mt-1"></textarea>
                     </div>
-                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-black rounded hover:bg-blue-700">
                         + Buat Kelas
                     </button>
                 </form>
@@ -46,7 +46,7 @@
                 <form action="{{ route('classrooms.join') }}" method="POST" class="flex gap-3">
                     @csrf
                     <input type="text" name="class_code" maxlength="6" required class="border-gray-300 rounded uppercase" placeholder="Kode 6 Huruf">
-                    <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+                    <button type="submit" class="px-4 py-2 bg-green-600 text-black rounded hover:bg-green-700">
                         Gabung
                     </button>
                 </form>

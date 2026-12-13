@@ -50,7 +50,7 @@
 
 1. **Clone Repository & Masuk ke Direktori Proyek**
    ```bash
-   git clone https://github.com/hillan17/ProjekPrakPAW.git
+   git clone https://github.com/hilalekie/ProjekPrakPAW.git
    cd ProjekPrakPAW/aplikasi-elearning-classroom
    ```
 

@@ -9,86 +9,59 @@ use Illuminate\Support\Facades\Auth;
 
 class MaterialController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request, Classroom $classroom)
     {
-        abort_if($classroom->user_id !== Auth::id(), 403);
+        abort_if(!$classroom->isTeacher(Auth::user()), 403);
 
-        $data = $request->validate([
+        $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
-            'type' => 'required|in:materi,tugas',
+            'type' => 'required|in:materi,tugas,pengumuman',
             'link_url' => 'nullable|url',
             'deadline' => 'nullable|date',
         ]);
 
-        $classroom->materials()->create($data);
+        $classroom->materials()->create($request->only('title', 'content', 'type', 'link_url', 'deadline'));
 
-        return back()->with('success', ucfirst($data['type']) . ' berhasil ditambahkan.');
+        return back()->with('success', ucfirst($request->type) . ' berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Material $material)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Material $material)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Material $material)
     {
-        abort_if($material->classroom->user_id !== Auth::id(), 403);
+        abort_if(!$material->classroom->isTeacher(Auth::user()), 403);
 
-        $data = $request->validate([
+        $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
-            'type' => 'required|in:materi,tugas',
+            'type' => 'required|in:materi,tugas,pengumuman',
             'link_url' => 'nullable|url',
             'deadline' => 'nullable|date',
         ]);
 
-        $material->update($data);
+        $material->update($request->only('title', 'content', 'type', 'link_url', 'deadline'));
 
-        return back()->with('success', 'Berhasil diperbarui.');
+        return back()->with('success', 'Postingan berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Material $material)
     {
-        abort_if($material->classroom->user_id !== Auth::id(), 403);
+        abort_if(!$material->classroom->isTeacher(Auth::user()), 403);
         $material->delete();
 
-        return back()->with('success', 'Berhasil dihapus.');
+        return back()->with('success', 'Postingan berhasil dihapus.');
+    }
+
+    // Tandai materi/pengumuman selesai dibaca oleh murid
+    public function toggleComplete(Material $material)
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        if ($user->completedMaterials()->where('materials.id', $material->id)->exists()) {
+            $user->completedMaterials()->detach($material->id);
+            return back()->with('success', 'Status selesai dibatalkan.');
+        }
+
+        $user->completedMaterials()->attach($material->id, ['completed_at' => now()]);
+        return back()->with('success', 'Materi ditandai selesai!');
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ClassroomController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubmissionController;
@@ -10,29 +11,38 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-Route::get('/dashboard', function () {
-    return redirect()->route('classrooms.index');
-})->middleware(['auth'])->name('dashboard');
-
 Route::middleware('auth')->group(function () {
-    // CRUD Kelas & Siswa
-    Route::resource('classrooms', ClassroomController::class)->except(['create', 'edit']);
-    Route::post('classrooms/join', [ClassroomController::class, 'join'])
-        ->middleware('role:murid')->name('classrooms.join');
-    Route::delete('classrooms/{classroom}/students/{user}', [ClassroomController::class, 'removeStudent'])
-        ->name('classrooms.students.remove');
+    Route::get('/dashboard', function () {
+        return redirect()->route('classrooms.index');
+    })->name('dashboard');
 
-    // CRUD Materi & Tugas
-    Route::resource('classrooms.materials', MaterialController::class)
-        ->shallow()->only(['store', 'update', 'destroy']);
+    // Manajemen Kelas
+    Route::get('/classrooms', [ClassroomController::class, 'index'])->name('classrooms.index');
+    Route::post('/classrooms', [ClassroomController::class, 'store'])->middleware('role:pengajar')->name('classrooms.store');
+    Route::get('/classrooms/{classroom}', [ClassroomController::class, 'show'])->name('classrooms.show');
+    Route::put('/classrooms/{classroom}', [ClassroomController::class, 'update'])->middleware('role:pengajar')->name('classrooms.update');
+    Route::delete('/classrooms/{classroom}', [ClassroomController::class, 'destroy'])->middleware('role:pengajar')->name('classrooms.destroy');
 
-    // CRUD Pengumpulan Tugas Murid
-    Route::post('materials/{material}/submissions', [SubmissionController::class, 'store'])
-        ->middleware('role:murid')->name('submissions.store');
-    Route::delete('submissions/{submission}', [SubmissionController::class, 'destroy'])
-        ->middleware('role:murid')->name('submissions.destroy');
+    // Gabung Kelas, Kolaborasi Pengajar & Manajemen Anggota
+    Route::post('/classrooms/join', [ClassroomController::class, 'join'])->middleware('role:murid')->name('classrooms.join');
+    Route::post('/classrooms/{classroom}/co-teachers', [ClassroomController::class, 'addCoTeacher'])->middleware('role:pengajar')->name('classrooms.co-teachers.store');
+    Route::delete('/classrooms/{classroom}/students/{user}', [ClassroomController::class, 'removeStudent'])->name('classrooms.students.remove');
 
-    // Profile bawaan Breeze
+    // Materi, Tugas & Pengumuman
+    Route::post('/classrooms/{classroom}/materials', [MaterialController::class, 'store'])->middleware('role:pengajar')->name('classrooms.materials.store');
+    Route::put('/materials/{material}', [MaterialController::class, 'update'])->middleware('role:pengajar')->name('materials.update');
+    Route::delete('/materials/{material}', [MaterialController::class, 'destroy'])->middleware('role:pengajar')->name('materials.destroy');
+    Route::post('/materials/{material}/complete', [MaterialController::class, 'toggleComplete'])->middleware('role:murid')->name('materials.complete');
+
+    // Pengumpulan Tugas & Penilaian
+    Route::post('/materials/{material}/submissions', [SubmissionController::class, 'store'])->middleware('role:murid')->name('submissions.store');
+    Route::patch('/submissions/{submission}/grade', [SubmissionController::class, 'grade'])->middleware('role:pengajar')->name('submissions.grade');
+    Route::delete('/submissions/{submission}', [SubmissionController::class, 'destroy'])->middleware('role:murid')->name('submissions.destroy');
+
+    // Komentar Timbal Balik Privat per Submission
+    Route::post('/submissions/{submission}/comments', [CommentController::class, 'store'])->name('submissions.comments.store');
+
+    // Profil Pengguna
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

@@ -1,0 +1,15 @@
+Catatan Revisi Aplikasi KelasKita
+
+General:
+1. Warna background card detail kelas disamakan dengan yang ada pada daftar kelas
+2. Samakan tampilan desain interface profile saya dengan desain Utama website
+3. Tambahkan fitur foto profil dan detail seperti NIM (atau nomor induk pegawai dosen), prodi/jurusan
+
+Untuk Pengajar:
+1. Modifikasi agar form buat ruang kelas baru menjadi pop up card yang muncul setelah menekan button Buat Kelas Baru dan tambahkan detail informasi kecil seperti jadwal jam pembelajaran dan lain-lain yang be
+2. Form Posting Materi atau Tugas Baru muncul sebagai pop up card setelah menekan button
+3. 
+
+Untuk Murid
+1. Kode kelas disembunyikan
+2. Untuk form submission, buat dalam page terpisah setelah menekan postingan tugas dari pengajar

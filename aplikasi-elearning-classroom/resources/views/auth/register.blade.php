@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Daftar Akun — KelasKita</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Favicon Logo KelasKita -->
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+        <link rel="shortcut icon" href="{{ asset('favicon.svg') }}">
 </head>
 <body class="bg-slate-50 font-sans antialiased text-slate-900">
 <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2">

@@ -1,9 +1,48 @@
 <x-app-layout title="Dasbor Kelas">
-    <div x-data="{ sidebarOpen: true, openCreateModal: false, openJoinModal: false }" class="min-h-[calc(100vh-4rem)] flex bg-slate-50">
-        <!-- Sidebar Kiri Collapsible -->
-        <aside x-show="sidebarOpen" x-transition
-               class="w-64 bg-white border-r border-slate-200 shrink-0 hidden lg:flex flex-col justify-between p-4">
+    <div x-data="{
+            sidebarOpen: false,
+            isDesktop: window.matchMedia('(min-width: 1024px)').matches,
+            openCreateModal: false,
+            openJoinModal: false,
+            init() {
+                this.sidebarOpen = false;
+                const mq = window.matchMedia('(min-width: 1024px)');
+                mq.addEventListener('change', (e) => {
+                    this.isDesktop = e.matches;
+                    this.sidebarOpen = false;
+                });
+            }
+         }"
+         @keydown.escape.window="sidebarOpen = false"
+         class="min-h-[calc(100vh-4rem)] flex relative bg-slate-50">
+
+        <!-- Penangkap Klik Luar Panel (Semua Layar): Transparan di Desktop, Gelap di Mobile -->
+        <div x-show="sidebarOpen" x-cloak
+             @click="sidebarOpen = false"
+             @touchstart.passive="sidebarOpen = false"
+             :class="isDesktop ? 'bg-transparent' : 'bg-slate-900/40 backdrop-blur-[1px]'"
+             style="top: 4rem; z-index: 40;"
+             class="fixed inset-x-0 bottom-0 cursor-pointer"></div>
+
+        <!-- Sidebar Kiri: Dorong Layout ke Kanan di Desktop, Overlay di Mobile -->
+        <aside x-show="sidebarOpen" x-cloak
+               :style="isDesktop
+                   ? 'width: 16rem; min-height: calc(100vh - 4rem); position: relative; z-index: 50;'
+                   : 'position: fixed; top: 4rem; left: 0; width: 16rem; height: calc(100vh - 4rem); z-index: 50;'"
+               class="bg-white border-r border-slate-200 shrink-0 flex flex-col justify-between p-4 overflow-y-auto shadow-xl lg:shadow-none">
             <div class="space-y-6">
+                <!-- Header Panel dengan Tombol Silang (X) -->
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Menu Navigasi</span>
+                    <button type="button"
+                            @click="sidebarOpen = false"
+                            aria-label="Tutup Panel Kiri"
+                            class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
                 <!-- Menu Utama -->
                 <div class="space-y-1">
                     <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Menu Utama</p>
@@ -80,12 +119,16 @@
 
         <!-- Konten Utama -->
         <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <!-- Top Toolbar: Toggle Sidebar, Search Bar & Tombol Aksi -->
+            <!-- Top Toolbar: Tombol Toggle Panel Kiri, Search Bar & Tombol Aksi -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div class="flex items-center gap-3 flex-1 max-w-md">
-                    <button type="button" @click="sidebarOpen = !sidebarOpen" title="Buka/Tutup Panel Samping"
-                            class="hidden lg:inline-flex p-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <div class="flex items-center gap-3 flex-1 max-w-lg">
+                    <button type="button"
+                            @click.stop="sidebarOpen = !sidebarOpen"
+                            title="Buka/Tutup Panel Samping"
+                            class="inline-flex items-center justify-center p-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 shrink-0 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h16"/>
+                        </svg>
                     </button>
 
                     <form method="GET" action="{{ route('classrooms.index') }}" class="relative flex-1">
@@ -100,16 +143,16 @@
                     </form>
                 </div>
 
-                <div>
+                <div class="shrink-0">
                     @if (Auth::user()->role === 'pengajar')
                         <button type="button" @click="openCreateModal = true"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                             <span>Buat Kelas Baru</span>
                         </button>
                     @else
                         <button type="button" @click="openJoinModal = true"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                             <span>Gabung Kelas</span>
                         </button>
@@ -237,11 +280,28 @@
                     @else
                         <div class="grid grid-cols-1 md:grid-cols-2 {{ Auth::user()->role === 'pengajar' ? 'lg:grid-cols-3' : '' }} gap-5">
                             @foreach ($classrooms as $classroom)
-                                @php $bannerColor = $classroom->banner_color ?? 'bg-blue-600'; @endphp
+                                @php
+                                    $bannerHexMap = [
+                                        'blue'           => '#2563eb',
+                                        'bg-blue-600'    => '#2563eb',
+                                        'indigo'         => '#4f46e5',
+                                        'bg-indigo-600'  => '#4f46e5',
+                                        'emerald'        => '#059669',
+                                        'bg-emerald-600' => '#059669',
+                                        'amber'          => '#d97706',
+                                        'bg-amber-600'   => '#d97706',
+                                        'rose'           => '#e11d48',
+                                        'bg-rose-600'    => '#e11d48',
+                                        'purple'         => '#7c3aed',
+                                        'bg-purple-600'  => '#7c3aed',
+                                    ];
+                                    $bannerHex = $bannerHexMap[$classroom->banner_color ?? ''] ?? '#2563eb';
+                                @endphp
                                 <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
                                     <div>
                                         <!-- Banner Warna -->
-                                        <div class="{{ $bannerColor }} px-5 py-3.5 flex items-center justify-between text-white">
+                                        <div @style(['background-color: ' . $bannerHex])
+                                             class="h-14 px-5 flex items-center justify-between text-white">
                                             @if (Auth::user()->role === 'pengajar')
                                                 <span class="px-3 py-0.5 rounded-full bg-white text-slate-900 font-mono text-xs font-bold tracking-wider">
                                                     {{ $classroom->class_code }}
@@ -351,7 +411,7 @@
 
                         <!-- Pembaruan Terbaru -->
                         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                            <h3 class="text-sm font-bold text-slate-900 mb-4">Pembaruan Terbaru</h3>
+                            <h3 class="text-sm font-bold text-slate-900 mb-4">Informasi Terbaru</h3>
                             <div class="space-y-3">
                                 @forelse ($recentUpdates as $update)
                                     <a href="{{ route('classrooms.show', $update->classroom_id) }}"

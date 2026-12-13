@@ -93,12 +93,14 @@
 
 ## Akun Uji Coba (*Database Seeder*)
 
-Seluruh akun bawaan menggunakan kata sandi: **`password123`**
+## 🧪 Akun Uji Bawaan (Database Seeder)
 
-| Peran | Nama | Email |
-| :--- | :--- | :--- |
-| **Pengajar** | Dr. Rahmat Hidayat, M.Kom. | `pengajar1@test.com` |
-| **Pengajar** | Siti Aminah, S.T., M.T. | `pengajar2@test.com` |
-| **Murid** | Budi Santoso | `murid1@test.com` |
-| **Murid** | Nadia Kusuma | `murid2@test.com` |
-| **Murid** | Dimas Fajar | `murid3@test.com` |
+Setelah menjalankan perintah `php artisan migrate:fresh --seed`, Anda dapat langsung masuk ke aplikasi menggunakan akun uji berikut:
+
+| Peran | Nama Lengkap | Email | Password | Kelas Terdaftar / Diampu |
+| :--- | :--- | :--- | :--- | :--- |
+| **Pengajar** | Dr. Budi Santoso, M.Kom. | `pengajar1@kampus.ac.id` | `password123` | Pemrograman Aplikasi Web (`PAW202`), Sistem Basis Data Lanjut (`SBD202`) |
+| **Pengajar** | Siti Rahmawati, S.T., M.T. | `pengajar2@kampus.ac.id` | `password123` | Keamanan Informasi & Kriptografi (`KIP202`) |
+| **Murid** | Andi Pratama | `murid1@kampus.ac.id` | `password123` | `PAW202`, `SBD202`, `KIP202` |
+| **Murid** | Fayza Nabila | `murid2@kampus.ac.id` | `password123` | `PAW202`, `SBD202` |
+| **Murid** | Rohim Hidayat | `murid3@kampus.ac.id` | `password123` | `PAW202`, `KIP202` |

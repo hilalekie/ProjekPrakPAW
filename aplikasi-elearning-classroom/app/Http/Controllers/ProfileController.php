@@ -59,6 +59,13 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        // Hapus seluruh file submission milik user jika ada
+        foreach ($user->submissions as $submission) {
+            if ($submission->file_path && Storage::disk('public')->exists($submission->file_path)) {
+                Storage::disk('public')->delete($submission->file_path);
+            }
+        }
+
         Auth::logout();
 
         if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
@@ -71,5 +78,21 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return Redirect::to('/');
+    }
+
+    /**
+     * Menghapus foto profil pengguna dan mengembalikan ke avatar inisial.
+     */
+    public function destroyAvatar(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->avatar) {
+            Storage::disk('public')->delete($user->avatar);
+            $user->avatar = null;
+            $user->save();
+        }
+
+        return Redirect::route('profile.edit')->with('status', 'avatar-deleted');
     }
 }

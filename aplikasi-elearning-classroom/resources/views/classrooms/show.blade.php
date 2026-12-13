@@ -50,7 +50,28 @@
         @endif
 
         <!-- Hero Banner Kelas -->
-        <div class="{{ $bannerColor }} rounded-2xl p-6 sm:p-8 text-white shadow-sm mb-8">
+        @php
+            $bannerHexMap = [
+                'blue'           => '#2563eb',
+                'bg-blue-600'    => '#2563eb',
+                'indigo'         => '#4338ca',
+                'bg-indigo-600'  => '#4338ca',
+                'bg-indigo-700'  => '#4338ca',
+                'emerald'        => '#047857',
+                'bg-emerald-600' => '#047857',
+                'bg-emerald-700' => '#047857',
+                'amber'          => '#b45309',
+                'bg-amber-600'   => '#b45309',
+                'bg-amber-700'   => '#b45309',
+                'rose'           => '#e11d48',
+                'bg-rose-600'    => '#e11d48',
+                'purple'         => '#7c3aed',
+                'bg-purple-600'  => '#7c3aed',
+            ];
+            $bannerHex = $bannerHexMap[$classroom->banner_color ?? ''] ?? '#2563eb';
+        @endphp
+        <div @style(['background-color: '.$bannerHex])
+             class="rounded-2xl p-6 sm:p-8 text-white shadow-sm mb-6">
             <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
                 <div>
                     <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">{{ $classroom->name }}</h1>
@@ -141,15 +162,15 @@
             <!-- Kolom Kiri (8 Kolom): Stream Materi, Pengumuman & Tugas -->
             <div class="lg:col-span-8 space-y-6">
                 @if ($isTeacher)
-                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-4">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center uppercase">
+                            <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center uppercase shrink-0">
                                 {{ substr(Auth::user()->name, 0, 2) }}
                             </div>
-                            <span class="text-sm text-slate-500">Bagikan materi pembelajaran, tugas, atau pengumuman kelas...</span>
+                            <span class="text-xs sm:text-sm text-slate-500">Bagikan materi pembelajaran, tugas, atau pengumuman kelas...</span>
                         </div>
                         <button type="button" @click="openPostModal = true"
-                                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm shrink-0 transition">
+                                class="w-full sm:w-auto px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm shrink-0 transition">
                             + Buat Postingan
                         </button>
                     </div>
@@ -636,16 +657,21 @@
                             </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi</label>
-                            <textarea name="description" rows="2" class="w-full rounded-xl border-slate-200 text-sm">{{ $classroom->description }}</textarea>
-                        </div>
-                        <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Warna Banner</label>
+                            @php
+                                $colorOptions = [
+                                    'bg-blue-600'    => '#2563eb',
+                                    'bg-indigo-700'  => '#4338ca',
+                                    'bg-emerald-700' => '#047857',
+                                    'bg-amber-700'   => '#b45309',
+                                    'bg-rose-600'    => '#e11d48',
+                                ];
+                            @endphp
                             <div class="flex items-center gap-3">
-                                @foreach (['bg-blue-600', 'bg-indigo-700', 'bg-emerald-700', 'bg-amber-700', 'bg-rose-600'] as $color)
+                                @foreach ($colorOptions as $colorClass => $hex)
                                     <label class="cursor-pointer">
-                                        <input type="radio" name="banner_color" value="{{ $color }}" class="peer sr-only" {{ ($classroom->banner_color ?? 'bg-blue-600') === $color ? 'checked' : '' }}>
-                                        <span class="block w-7 h-7 rounded-full {{ $color }} ring-2 ring-offset-2 ring-transparent peer-checked:ring-slate-900"></span>
+                                        <input type="radio" name="banner_color" value="{{ $colorClass }}" class="peer sr-only" {{ ($classroom->banner_color ?? 'bg-blue-600') === $colorClass ? 'checked' : '' }}>
+                                        <span class="block w-7 h-7 rounded-full {{ $colorClass }} ring-2 ring-offset-2 ring-transparent peer-checked:ring-slate-900"></span>
                                     </label>
                                 @endforeach
                             </div>
